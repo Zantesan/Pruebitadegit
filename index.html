@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rhythm Chaos</title>
+
+<style>
+/* =====================================================
+   RHYTHM CHAOS
+   PARTE 1/4
+   líneas 1 - 250 aprox
+===================================================== */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#050505;
+    color:white;
+    overflow:hidden;
+    height:100vh;
+}
+
+#gameWrapper{
+    width:100%;
+    height:100vh;
+    position:relative;
+    overflow:hidden;
+    background:#050505;
+}
+
+/* ==========================================
+   PANEL VIDEO
+========================================== */
+
+#videoPanel{
+    position:absolute;
+    top:30px;
+    left:50%;
+    transform:translateX(-50%);
+    width:1080px;
+    z-index:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+    background:none;
+    border:none;
+    padding:0;
+}
+
+#videoTitle{
+    font-size:24px;
+    font-weight:bold;
+    color:#00d4ff;
+}
+
+#videoBox{
+    width:1080px;
+    height:640px;
+    background:black;
+    border-radius:18px;
+    overflow:hidden;
+    border:3px solid #222;
+    box-shadow:0 0 30px rgba(0,0,0,0.8);
+}
+
+#rewardVideo{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    background:black;
+}
+
+#videoStatus{
+    font-size:18px;
+    color:#8ef58e;
+}
+
+#playlistBox{
+    background:#101010;
+    border-radius:12px;
+    padding:15px;
+    flex:1;
+    overflow-y:auto;
+}
+
+.playItem{
+    padding:12px;
+    border-bottom:1px solid #222;
+    font-size:14px;
+}
+
+.playItem.active{
+    background:#1f1f1f;
+    color:#00d4ff;
+}
+
+/* ==========================================
+   PANEL JUEGO
+========================================== */
+
+#gamePanel{
+    width:100%;
+    height:100%;
+    position:absolute;
+    inset:0;
+    background:none;
+    z-index:5;
+    pointer-events: none;
+}
+
+#hud{
+    height:100px;
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+    border-bottom:2px solid #181818;
+    background:#0d0d0d;
+}
+
+.hudBox{
+    text-align:center;
+}
+
+.hudLabel{
+    font-size:14px;
+    color:#999;
+}
+
+.hudValue{
+    font-size:28px;
+    font-weight:bold;
+}
+
+/* ==========================================
+   TRACK AREA
+========================================== */
+
+#trackArea{
+    position:absolute;
+    top:0;
+    left:50%;
+    transform:translateX(-50%);
+    width:900px;
+    height:100%;
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    pointer-events:none;
+}
+
+.track{
+    width:110px;
+    height:100%;
+    position:relative;
+    background:rgba(255,255,255,0.05);
+    border-left:2px solid rgba(255,255,255,0.08);
+    border-right:2px solid rgba(255,255,255,0.08);
+}
+
+.track:nth-child(1){ background:rgba(255,0,0,0.04); }
+.track:nth-child(2){ background:rgba(0,255,0,0.04); }
+.track:nth-child(3){ background:rgba(0,0,255,0.04); }
+.track:nth-child(4){ background:rgba(255,255,0,0.04); }
+
+.note{
+    width:75px;
+    height:75px;
+    border-radius:50%;
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    top:-90px;
+    border:5px solid white;
+    box-shadow:0 0 18px rgba(255,255,255,0.4);
+}
+
+.note.track1{ background:#ff4b4b; }
+.note.track2{ background:#4bff88; }
+.note.track3{ background:#4b8dff; }
+.note.track4{ background:#ffe44b; }
+.hitCircle{
+    width:75px;
+    height:75px;
+    border-radius:50%;
+    border:6px solid white;
+    margin-left: 18px;
+    margin-right: 18px;
+    background:rgba(255,255,255,0.05);
+}
+
+.hitCircle.red{ border-color:#ff4b4b; }
+.hitCircle.green{ border-color:#4bff88; }
+.hitCircle.blue{ border-color:#4b8dff; }
+.hitCircle.yellow{ border-color:#ffe44b; }
+
+/* ==========================================
+   HIT ZONE
+========================================== */
+
+#hitZone{
+    position:absolute;
+    bottom:120px;
+    left:50%;
+    transform:translateX(-50%);
+    width:900px;
+    height:100px;
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    background:none;
+    box-shadow:none;
+}
+
+.keyLabels{
+    display:none;
+}
+
+.keyBox{
+    width:120px;
+    height:90px;
+    border:2px solid #181818;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:30px;
+    font-weight:bold;
+}
+
+.keyBox.active{
+    background:#00d4ff;
+    color:black;
+}
+
+/* ==========================================
+   FEEDBACK
+========================================== */
+
+#feedback{
+    position:absolute;
+    top:130px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:38px;
+    font-weight:bold;
+    pointer-events:none;
+    opacity:0;
+    transition:0.2s;
+}
+
+#feedback.show{
+    opacity:1;
+}
+
+/* ==========================================
+   PROGRESS BAR
+========================================== */
+
+#videoProgressOuter{
+    width:100%;
+    height:18px;
+    background:#222;
+    border-radius:20px;
+    overflow:hidden;
+}
+
+#videoProgressInner{
+    width:0%;
+    height:100%;
+    background:#00d4ff;
+}
+
+#volumeContainer{
+    position:absolute;
+    top:220px;
+    left:-120px;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+
+    width:90px;
+    padding:16px;
+
+    background:rgba(10,10,10,0.92);
+    border:2px solid #222;
+    border-radius:16px;
+    box-shadow:0 0 20px rgba(0,0,0,0.5);
+
+    font-size:16px;
+    color:white;
+    z-index:15;
+}
+
+#volumeSlider{
+    width:120px;
+    height:20px;
+    transform:rotate(-90deg);
+    cursor:pointer;
+    pointer-events:auto;
+}
+
+#volumeValue{
+    color:#00d4ff;
+    font-weight:bold;
+    font-size:18px;
+}
+/* ==========================================
+   MENU OVERLAY
+========================================== */
+
+#startOverlay{
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,0.93);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    z-index:20;
+    gap:25px;
+    pointer-events: auto;
+}
+
+#startOverlay h1{
+    font-size:52px;
+    color:#00d4ff;
+}
+
+#startBtn{
+    padding:18px 35px;
+    border:none;
+    border-radius:12px;
+    background:#00d4ff;
+    font-size:22px;
+    font-weight:bold;
+    cursor:pointer;
+}
+#restartButton{
+    padding:18px 35px;
+    border:none;
+    border-radius:12px;
+    background:#f0ff21;
+    font-size:22px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+/* ==========================================
+   COMBO EFFECT
+========================================== */
+
+.comboFlash{
+    animation:comboAnim 0.3s ease;
+}
+
+@keyframes comboAnim{
+    0%{ transform:scale(1); }
+    50%{ transform:scale(1.2); }
+    100%{ transform:scale(1); }
+}
+</style>
+</head>
+
+<body>
+
+<div id="gameWrapper">
+
+    <!-- PANEL VIDEO -->
+    <section id="videoPanel">
+        <div id="videoTitle">Reward Video System</div>
+
+        <div id="videoBox">
+            <video id="rewardVideo">
+                <source src="videos/premio3.mp4" type="video/mp4">
+            </video>
+        </div>
+
+        <div id="videoStatus">Estado: Esperando aciertos...</div>
+
+        <div id="volumeContainer">
+            <span style="font-size:28px;">🔊</span>
+            <input
+                type="range"
+                id="volumeSlider"
+                min="0"
+                max="100"
+                value="50"
+            >
+            <span id="volumeValue">50%</span>
+        </div>
+
+    </section>
+
+    <!-- PANEL JUEGO -->
+    <section id="gamePanel">
+
+        <div id="hud">
+            <div class="hudBox">
+                <div class="hudLabel">SCORE</div>
+                <div class="hudValue" id="score">0</div>
+            </div>
+
+            <div class="hudBox">
+                <div class="hudLabel">COMBO</div>
+                <div class="hudValue" id="combo">0</div>
+            </div>
+
+            <div class="hudBox">
+                <div class="hudLabel">MISSES</div>
+                <div class="hudValue" id="misses">0</div>
+            </div>
+                        <div class="hudBox">
+                <div class="hudLabel">PRECISION</div>
+                <div class="hudValue" id="accuracy">100%</div>
+            </div>
+        </div>
+
+        <div id="trackArea">
+            <div class="track" data-track="1"></div>
+            <div class="track" data-track="2"></div>
+            <div class="track" data-track="3"></div>
+            <div class="track" data-track="4"></div>
+
+            <div id="feedback">PERFECT</div>
+            <div id="hitZone">
+                <div class="hitCircle red"></div>
+                <div class="hitCircle green"></div>
+                <div class="hitCircle blue"></div>
+                <div class="hitCircle yellow"></div>
+            </div>
+        </div>
+
+        <div class="keyLabels">
+            <div class="keyBox" id="keyA">A</div>
+            <div class="keyBox" id="keyS">S</div>
+            <div class="keyBox" id="keyK">K</div>
+            <div class="keyBox" id="keyL">L</div>
+        </div>
+
+        <div id="startOverlay">
+            <h1>RHYTHM CHAOS</h1>
+            <p>Presiona notas correctamente para reproducir videos.</p>
+            <button id="startBtn">START GAME</button>
+        </div>
+
+    </section>
+</div>
+
+<script>
+/* =====================================================
+   RHYTHM CHAOS
+   PARTE 2/4
+===================================================== */
+
+const tracks = document.querySelectorAll(".track");
+const rewardVideo = document.getElementById("rewardVideo");
+const videoStatus = document.getElementById("videoStatus");
+const progressBar = document.getElementById("videoProgressInner");
+const volumeSlider = document.getElementById("volumeSlider");
+const volumeValue = document.getElementById("volumeValue");
+const feedback = document.getElementById("feedback");
+
+const scoreEl = document.getElementById("score");
+const comboEl = document.getElementById("combo");
+const missesEl = document.getElementById("misses");
+const accuracyEl = document.getElementById("accuracy");
+
+const startBtn = document.getElementById("startBtn");
+const startOverlay = document.getElementById("startOverlay");
+
+const playlistItems = document.querySelectorAll(".playItem");
+
+const keyVisuals = {
+    a: document.getElementById("keyA"),
+    s: document.getElementById("keyS"),
+    k: document.getElementById("keyK"),
+    l: document.getElementById("keyL")
+};
+
+const keyToTrack = {
+    a:1,
+    s:2,
+    k:3,
+    l:4
+};
+
+let score = 0;
+let combo = 0;
+let misses = 0;
+let hits = 0;
+let totalNotes = 0;
+
+let gameStarted = false;
+let notes = [];
+let noteSpeed = 4.5;
+let spawnInterval = null;
+let gameLoop = null;
+
+let currentVideoIndex = 0;
+
+const playlist = [
+    "videos/premio3.mp4",
+    "videos/premio2.mp4",
+    "videos/premio4.mp4",
+    "videos/premio5.mp4",
+    "videos/premio1.mp4"
+];
+
+/* ==========================================
+   VIDEO SYSTEM
+========================================== */
+
+function loadVideo(index){
+    rewardVideo.src = playlist[index];
+    rewardVideo.load();
+
+    playlistItems.forEach((item,i)=>{
+        item.classList.remove("active");
+        if(i === index){
+            item.classList.add("active");
+        }
+    });
+}
+
+function playReward(){
+    rewardVideo.play();
+    videoStatus.textContent = "Estado: reproduciendo";
+    videoStatus.style.color = "#8ef58e";
+}
+
+function pauseReward(){
+    rewardVideo.pause();
+    videoStatus.textContent = "Estado: pausado por fallo";
+    videoStatus.style.color = "#ff7272";
+}
+
+rewardVideo.addEventListener("ended",()=>{
+    currentVideoIndex++;
+
+    if(currentVideoIndex >= playlist.length){
+        currentVideoIndex = 0;
+    }
+
+    loadVideo(currentVideoIndex);
+
+    if(combo > 0){
+        playReward();
+    }
+});
+
+rewardVideo.addEventListener("timeupdate",()=>{
+    if(rewardVideo.duration){
+        let progress =
+            (rewardVideo.currentTime / rewardVideo.duration) * 100;
+
+        progressBar.style.width = progress + "%";
+    }
+});
+
+/* ==========================================
+   GAME START
+========================================== */
+
+startBtn.addEventListener("click",()=>{
+    startGame();
+});
+
+function startGame(){
+    gameStarted = true;
+    startOverlay.style.display = "none";
+
+    loadVideo(0);
+
+    spawnInterval = setInterval(()=>{
+        spawnNote();
+    },700);
+
+    gameLoop = requestAnimationFrame(updateGame);
+}
+
+/* ==========================================
+   NOTE CREATION
+========================================== */
+
+function spawnNote(){
+
+    let randomTrack = Math.floor(Math.random()*4)+1;
+    let note = document.createElement("div");
+
+    note.classList.add("note");
+    note.classList.add("track"+randomTrack);
+
+    note.dataset.track = randomTrack;
+    note.dataset.hit = "false";
+    note.dataset.y = -40;
+
+    tracks[randomTrack-1].appendChild(note);
+
+    notes.push(note);
+    totalNotes++;
+}
+
+/* ==========================================
+   UPDATE LOOP
+========================================== */
+
+function updateGame(){
+
+    for(let i=0;i<notes.length;i++){
+
+        let note = notes[i];
+        let y = parseFloat(note.dataset.y);
+
+        y += noteSpeed;
+
+        note.dataset.y = y;
+        note.style.top = y + "px";
+
+        if(y > window.innerHeight - 60 &&
+           note.dataset.hit === "false"){
+
+            registerMiss(note);
+            continue;
+        }
+    }
+
+    cleanNotes();
+
+    if(gameStarted){
+        gameLoop = requestAnimationFrame(updateGame);
+    }
+}
+
+/* ==========================================
+   CLEANER
+========================================== */
+
+function cleanNotes(){
+    notes = notes.filter(note=>{
+
+        let y = parseFloat(note.dataset.y);
+
+        if(y > window.innerHeight + 60){
+            note.remove();
+            return false;
+        }
+
+        return true;
+    });
+}
+
+/* ==========================================
+   INPUT
+========================================== */
+
+document.addEventListener("keydown",(e)=>{
+
+    let key = e.key.toLowerCase();
+
+    if(!keyToTrack[key]) return;
+    if(!gameStarted) return;
+
+    activateKeyVisual(key);
+
+    let targetTrack = keyToTrack[key];
+    checkHit(targetTrack);
+});
+
+function activateKeyVisual(key){
+
+    let box = keyVisuals[key];
+    box.classList.add("active");
+
+    setTimeout(()=>{
+        box.classList.remove("active");
+    },120);
+}
+    
+/* ==========================================
+   HIT DETECTION
+========================================== */
+
+function checkHit(trackNumber){
+
+    let candidate = null;
+    let bestDistance = 999999;
+
+    for(let i=0;i<notes.length;i++){
+
+        let note = notes[i];
+
+        if(
+            parseInt(note.dataset.track) !== trackNumber ||
+            note.dataset.hit === "true"
+        ){
+            continue;
+        }
+
+        let y = parseFloat(note.dataset.y);
+
+        let distance = Math.abs(
+            y - (window.innerHeight - 180)
+        );
+
+        if(distance < bestDistance){
+            bestDistance = distance;
+            candidate = note;
+        }
+    }
+
+    if(!candidate){
+        forceMiss();
+        return;
+    }
+
+    if(bestDistance <= 25){
+        registerPerfect(candidate);
+        return;
+    }
+
+    if(bestDistance <= 65){
+        registerGood(candidate);
+        return;
+    }
+
+    forceMiss();
+}
+
+/* ==========================================
+   PERFECT
+========================================== */
+
+function registerPerfect(note){
+
+    note.dataset.hit = "true";
+
+    score += 300;
+    combo++;
+    hits++;
+
+    updateStats();
+
+    showFeedback("PERFECT","#00d4ff");
+
+    note.remove();
+
+    playReward();
+
+    scoreEl.classList.add("comboFlash");
+
+    setTimeout(()=>{
+        scoreEl.classList.remove("comboFlash");
+    },220);
+}
+
+/* ==========================================
+   GOOD
+========================================== */
+
+function registerGood(note){
+
+    note.dataset.hit = "true";
+
+    score += 150;
+    combo++;
+    hits++;
+
+    updateStats();
+
+    showFeedback("GOOD","#4bff88");
+
+    note.remove();
+
+    playReward();
+}
+
+/* ==========================================
+   MISS
+========================================== */
+
+function registerMiss(note){
+
+    if(note.dataset.hit === "true") return;
+
+    note.dataset.hit = "true";
+
+    combo = 0;
+    misses++;
+
+    updateStats();
+
+    showFeedback("MISS","#ff4b4b");
+
+    pauseReward();
+
+    note.remove();
+}
+
+function forceMiss(){
+
+    combo = 0;
+    misses++;
+
+    updateStats();
+
+    showFeedback("BAD","#ff7272");
+
+    pauseReward();
+}
+
+/* ==========================================
+   UI FEEDBACK
+========================================== */
+
+function showFeedback(text,color){
+
+    feedback.textContent = text;
+    feedback.style.color = color;
+
+    feedback.classList.add("show");
+
+    setTimeout(()=>{
+        feedback.classList.remove("show");
+    },180);
+}
+
+/* ==========================================
+   STATS
+========================================== */
+
+function updateStats(){
+
+    scoreEl.textContent = score;
+    comboEl.textContent = combo;
+    missesEl.textContent = misses;
+
+    let accuracy = 100;
+
+    if(totalNotes > 0){
+        accuracy = Math.floor(
+            (hits / (hits + misses)) * 100
+        );
+
+        if(isNaN(accuracy)){
+            accuracy = 100;
+        }
+    }
+
+    accuracyEl.textContent = accuracy + "%";
+
+    comboPulse();
+}
+
+/* ==========================================
+   COMBO ANIMATION
+========================================== */
+
+function comboPulse(){
+
+    comboEl.classList.add("comboFlash");
+
+    setTimeout(()=>{
+        comboEl.classList.remove("comboFlash");
+    },220);
+}
+
+/* ==========================================
+   DIFFICULTY SCALING
+========================================== */
+
+setInterval(()=>{
+
+    if(!gameStarted) return;
+
+    noteSpeed += 0.15;
+
+    if(noteSpeed > 10){
+        noteSpeed = 10;
+    }
+
+},7000);
+
+/* ==========================================
+   EXTRA RANDOM BURSTS
+========================================== */
+
+setInterval(()=>{
+
+    if(!gameStarted) return;
+
+    let burstChance = Math.random();
+
+    if(burstChance > 0.7){
+
+        for(let i=0;i<3;i++){
+
+            setTimeout(()=>{
+                spawnNote();
+            },i*120);
+        }
+    }
+
+},5000);
+
+/* ==========================================
+   PAUSE WITH SPACE
+========================================== */
+
+document.addEventListener("keydown",(e)=>{
+
+    if(e.code === "Space"){
+
+        e.preventDefault();
+
+        if(!gameStarted) return;
+
+        if(rewardVideo.paused){
+            rewardVideo.play();
+            videoStatus.textContent = "Estado: reproducción manual";
+            videoStatus.style.color = "#8ef58e";
+        }else{
+            rewardVideo.pause();
+            videoStatus.textContent = "Estado: pausa manual";
+            videoStatus.style.color = "#ffd84b";
+        }
+    }
+});
+
+/* ==========================================
+   ESC RESTART
+========================================== */
+
+document.addEventListener("keydown",(e)=>{
+
+    if(e.key === "Escape"){
+        restartGame();
+    }
+});
+
+function restartGame(){
+
+    notes.forEach(note=>{
+        note.remove();
+    });
+
+    notes = [];
+
+    score = 0;
+    combo = 0;
+    misses = 0;
+    hits = 0;
+    totalNotes = 0;
+
+    noteSpeed = 4.5;
+    currentVideoIndex = 0;
+
+    rewardVideo.pause();
+    rewardVideo.currentTime = 0;
+
+    loadVideo(0);
+
+    updateStats();
+
+    showFeedback("RESTART","#ffffff");
+}
+
+/* ==========================================
+   TIMER SYSTEM
+========================================== */
+
+let secondsPlayed = 0;
+let timerInterval = null;
+
+function startTimer(){
+
+    timerInterval = setInterval(()=>{
+
+        if(!gameStarted) return;
+
+        secondsPlayed++;
+
+        checkMilestones();
+
+    },1000);
+}
+
+function checkMilestones(){
+
+    if(secondsPlayed === 15){
+        showFeedback("15 SEC SURVIVED","#00d4ff");
+    }
+
+    if(secondsPlayed === 30){
+        showFeedback("30 SEC COMBO MODE","#4bff88");
+        noteSpeed += 1;
+    }
+
+    if(secondsPlayed === 45){
+        showFeedback("INSANE SPEED","#ff7272");
+        noteSpeed += 1;
+    }
+
+    if(secondsPlayed === 60){
+        showFeedback("1 MINUTE","#ffe44b");
+    }
+}
+
+/* ==========================================
+   ENDLESS MODE CHECK
+========================================== */
+
+setInterval(()=>{
+
+    if(!gameStarted) return;
+
+    if(misses >= 25){
+        triggerGameOver();
+    }
+
+},500);
+
+function triggerGameOver(){
+
+    gameStarted = false;
+
+    clearInterval(spawnInterval);
+    clearInterval(timerInterval);
+
+    cancelAnimationFrame(gameLoop);
+
+    rewardVideo.pause();
+
+    startOverlay.style.display = "flex";
+
+    startOverlay.innerHTML = `
+        <h1>GAME OVER</h1>
+        <p>Puntaje final: ${score}</p>
+        <p>Combo máximo finalizado.</p>
+        <button id="restartButton">PLAY AGAIN</button>
+    `;
+
+    let restartButton =
+        document.getElementById("restartButton");
+
+    restartButton.addEventListener("click",()=>{
+
+        location.reload();
+    });
+}
+
+/* ==========================================
+   START TIMER ON START
+========================================== */
+
+const originalStartGame = startGame;
+
+startGame = function(){
+
+    originalStartGame();
+    startTimer();
+};
+
+/* ==========================================
+   DEBUG PANEL
+========================================== */
+
+const debugPanel = document.createElement("div");
+
+debugPanel.style.position = "absolute";
+debugPanel.style.top = "10px";
+debugPanel.style.right = "10px";
+debugPanel.style.background = "rgba(0,0,0,0.7)";
+debugPanel.style.padding = "10px";
+debugPanel.style.borderRadius = "8px";
+debugPanel.style.fontSize = "12px";
+debugPanel.style.zIndex = "50";
+debugPanel.style.color = "white";
+
+document.body.appendChild(debugPanel);
+
+setInterval(()=>{
+
+    debugPanel.innerHTML = `
+        speed: ${noteSpeed.toFixed(2)}<br>
+        notes: ${notes.length}<br>
+        score: ${score}<br>
+        combo: ${combo}<br>
+        misses: ${misses}<br>
+        hits: ${hits}<br>
+        sec: ${secondsPlayed}
+    `;
+
+},100);
+
+/* ==========================================
+   AUTOPLAY TEST MODE (optional)
+   press T
+========================================== */
+
+let autoMode = false;
+
+document.addEventListener("keydown",(e)=>{
+
+    if(e.key.toLowerCase() === "t"){
+
+        autoMode = !autoMode;
+
+        if(autoMode){
+            showFeedback("AUTO ON","#8ef58e");
+        }else{
+            showFeedback("AUTO OFF","#ff7272");
+        }
+    }
+});
+
+setInterval(()=>{
+
+    if(!autoMode) return;
+    if(!gameStarted) return;
+
+    for(let i=0;i<notes.length;i++){
+
+        let note = notes[i];
+        let y = parseFloat(note.dataset.y);
+
+        let distance =
+            Math.abs(y - (window.innerHeight - 180));
+
+        if(distance < 12){
+
+            let track = parseInt(note.dataset.track);
+
+            checkHit(track);
+            break;
+        }
+    }
+
+},25);
+
+/* ==========================================
+   ANTI TAB SWITCH PAUSE
+========================================== */
+
+document.addEventListener("visibilitychange",()=>{
+
+    if(document.hidden){
+
+        rewardVideo.pause();
+
+        if(gameStarted){
+            videoStatus.textContent =
+                "Estado: pestaña inactiva";
+            videoStatus.style.color = "#ffd84b";
+        }
+    }
+});
+
+/* ==========================================
+   MOBILE BLOCK
+========================================== */
+
+function mobileCheck(){
+
+    if(window.innerWidth < 900){
+
+        startOverlay.style.display = "flex";
+        startOverlay.innerHTML = `
+            <h1>Desktop recomendado</h1>
+            <p>Este juego está pensado para teclado.</p>
+        `;
+    }
+}
+
+mobileCheck();
+
+/* ==========================================
+   RESIZE FIX
+========================================== */
+
+window.addEventListener("resize",()=>{
+
+    notes.forEach(note=>{
+
+        let y = parseFloat(note.dataset.y);
+        note.style.top = y + "px";
+    });
+});
+
+/* ==========================================
+   FINAL INIT
+========================================== */
+
+loadVideo(0);
+/* ==========================================
+   VOLUME CONTROL
+========================================== */
+
+rewardVideo.volume = 0.5;
+
+volumeSlider.addEventListener("input", () => {
+    let volume = volumeSlider.value / 100;
+    
+    rewardVideo.volume = volume;
+    // Forzamos a que el video deje de estar en "mute"
+    if (volume > 0) {
+        rewardVideo.muted = false;
+    }
+    
+    volumeValue.textContent = volumeSlider.value + "%";
+});
+
+updateStats();
+
+console.log("Rhythm Chaos iniciado correctamente");
+
+/* ==========================================
+   END FILE
+========================================== */
+</script>
+
+</body>
+</html>
